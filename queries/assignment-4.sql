@@ -47,3 +47,18 @@ LEFT JOIN content.CourseModules as cm
   ON c.Id = cm.CourseId
 WHERE c.IsActive = 1 AND cm.Id IS NULL
 ORDER BY c.CreditHours DESC, c.Title ASC;
+
+-- Task 05
+SELECT 
+  sp.StudentNumber as StudentNo,
+  i.InvoiceNumber as Invoice,
+  i.TotalAmount as Total,
+  i.PaidAmount as Paid,
+  i.TotalAmount - i.PaidAmount as Remaining,
+  i.DueAtUtc AS Due,
+  DATEDIFF(DAY, SYSUTCDATETIME(), i.DueAtUtc) AS DaysUntilDue
+FROM finance.Invoices as i
+INNER JOIN [identity].StudentProfiles as sp
+  ON i.StudentId = sp.Id
+WHERE i.PaidAmount < i.TotalAmount
+ORDER BY Remaining DESC, Invoice ASC;
