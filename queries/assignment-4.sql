@@ -3,7 +3,7 @@ SELECT
   c.Code AS CourseCode,
   upper(c.Title) AS CourseTitle,
   d.Name AS DepartmentName,
-  c.CreditHours,
+  CAST(c.CreditHours AS INT) AS CreditHours,
   c.Price
 FROM academic.Courses c
 INNER JOIN academic.Departments d
@@ -35,3 +35,15 @@ FROM [identity].StudentProfiles as sp
 INNER JOIN [identity].Users as u
   ON sp.UserId = u.Id
 ORDER BY sp.AdmissionDate DESC, sp.StudentNumber ASC;
+
+-- Task 04
+SELECT 
+  c.Code,
+  c.Title AS Course,
+  CAST(c.CreditHours AS INT) AS CreditHours,
+  c.Price
+FROM academic.Courses as c
+LEFT JOIN content.CourseModules as cm
+  ON c.Id = cm.CourseId
+WHERE c.IsActive = 1 AND cm.Id IS NULL
+ORDER BY c.CreditHours DESC, c.Title ASC;
