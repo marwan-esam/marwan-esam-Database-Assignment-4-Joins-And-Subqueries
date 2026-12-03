@@ -77,3 +77,18 @@ FROM finance.Invoices as i
 LEFT JOIN finance.Payments as p
   ON i.Id = p.InvoiceId AND p.Amount >= 500
 ORDER BY Invoice ASC, p.PaidAtUtc DESC;
+
+-- Task 07
+SELECT 
+  c.Title as Course,
+  CONCAT(c.Code, '-', s.SectionCode) as Section,
+  t.Name as Term,
+  s.Capacity as Seats,
+  DATEDIFF(DAY, t.StartDate, t.EndDate) as TermLengthInDays
+FROM delivery.Sections as s
+INNER JOIN academic.Courses as c
+  ON s.CourseId = c.Id
+INNER JOIN delivery.AcademicTerms as t
+  ON s.TermId = t.Id
+WHERE c.IsActive = 1
+ORDER BY t.StartDate DESC, Section ASC;
