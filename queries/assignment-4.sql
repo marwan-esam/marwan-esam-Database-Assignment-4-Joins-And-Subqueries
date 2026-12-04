@@ -174,3 +174,27 @@ INNER JOIN [identity].StudentProfiles as sp
 INNER JOIN [identity].Users as u
   ON sp.UserId = u.Id
 ORDER BY Course ASC, Score DESC;
+
+-- Task 12
+SELECT 
+  c.Title as Course,
+  s.SectionCode as Section,
+  s.Capacity,
+  Count(*) as SeatsTaken,
+  (s.Capacity - Count(*)) as SeatsLeft,
+  CAST((100.00 * Count(*) / NULLIF(s.Capacity, 0)) AS DECIMAL(10, 2)) as Occupancy
+FROM delivery.Enrollments as e
+INNER JOIN delivery.Sections as s
+  ON e.SectionId = s.Id
+INNER JOIN academic.Courses as c
+  ON s.CourseId = c.Id
+INNER JOIN ref.EnrollmentStatuses as es
+  ON e.EnrollmentStatusId = es.Id
+WHERE es.CountsTowardCapacity = 1 AND c.IsActive = 1
+GROUP BY 
+  s.Id,
+  c.Title,
+  s.SectionCode,
+  s.Capacity
+HAVING COUNT(*) >= 20
+ORDER BY Occupancy DESC, Section ASC;
