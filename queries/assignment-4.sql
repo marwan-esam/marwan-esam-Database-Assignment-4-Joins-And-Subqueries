@@ -220,3 +220,25 @@ GROUP BY
   c.Title
 HAVING COUNT(*) >= 10 AND AVG(e.FinalScore) >= 85
 ORDER BY Average DESC, c.Code ASC;
+
+-- Task 14
+SELECT 
+  YEAR(e.EnrolledAtUtc) as Year,
+  MONTH(e.EnrolledAtUtc) as MonthNo,
+  DATENAME(MONTH, e.EnrolledAtUtc) as Month,
+  COUNT(*) as Enrollments,
+  COUNT(DISTINCT e.StudentId) as Students,
+  COUNT(DISTINCT s.CourseId) as Courses
+FROM delivery.Enrollments as e
+INNER JOIN delivery.Sections as s
+  ON e.SectionId = s.Id
+WHERE 
+  e.EnrolledAtUtc >= DATEFROMPARTS(YEAR(SYSUTCDATETIME()), 1, 1) 
+  AND
+  e.EnrolledAtUtc < DATEFROMPARTS(YEAR(SYSUTCDATETIME()) + 1, 1, 1)
+GROUP BY 
+  YEAR(e.EnrolledAtUtc),
+  MONTH(e.EnrolledAtUtc),
+  DATENAME(MONTH, e.EnrolledAtUtc)
+HAVING COUNT(*) >= 20
+ORDER BY Year ASC, MonthNo ASC;
