@@ -304,3 +304,25 @@ WHERE c.IsActive = 1 AND c.Price = (
   WHERE c2.IsActive = 1 AND c2.DepartmentId = c.DepartmentId
 )
 ORDER BY Department ASC, CourseName ASC, CourseCode ASC;
+
+-- Task 19
+SELECT 
+  CourseAverages.Department,
+  COUNT(*) as GradedCourses,
+  CAST(AVG(CourseAverages.AveragePerCourse) AS DECIMAL(5, 2)) as DepartmentAverage
+FROM (
+  SELECT 
+    d.Name as Department,
+    AVG(e.FinalScore) as AveragePerCourse
+  FROM delivery.Enrollments as e
+  INNER JOIN delivery.Sections as s
+    ON e.SectionId = s.Id
+  INNER JOIN academic.Courses as c
+    ON s.CourseId = c.Id
+  INNER JOIN academic.Departments as d
+    ON c.DepartmentId = d.Id
+  WHERE e.FinalScore IS NOT NULL
+  GROUP BY d.Id, d.Name, c.Code
+) AS CourseAverages
+GROUP BY CourseAverages.Department
+ORDER BY DepartmentAverage DESC, Department ASC;
