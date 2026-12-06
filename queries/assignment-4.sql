@@ -268,3 +268,23 @@ WHERE IsActive = 1 AND CreditHours IN (
   SELECT DISTINCT TOP(2) CreditHours FROM academic.Courses WHERE IsActive = 1 ORDER BY CreditHours DESC
 )
 ORDER BY CreditHours DESC, Price DESC, Code ASC;
+
+-- Task 17
+SELECT 
+  Code,
+  Title as Course,
+  CAST(CreditHours AS INT) as CreditHours,
+  Price
+FROM academic.Courses
+WHERE IsActive = 1 AND Price = (
+  SELECT 
+    MAX(Price)
+  FROM academic.Courses
+  WHERE IsActive = 1 AND Price < (
+    SELECT 
+      MAX(Price)
+    FROM academic.Courses
+    WHERE IsActive = 1
+  )
+)
+ORDER BY CreditHours DESC, Course ASC, Code ASC;
