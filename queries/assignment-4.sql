@@ -326,3 +326,186 @@ FROM (
 ) AS CourseAverages
 GROUP BY CourseAverages.Department
 ORDER BY DepartmentAverage DESC, Department ASC;
+
+-- Task 20
+SET STATISTICS IO ON; SET STATISTICS TIME ON;
+
+SELECT DISTINCT
+  s.Id,
+  s.StudentNumber
+FROM [identity].StudentProfiles AS s
+INNER JOIN delivery.Enrollments AS e
+  ON e.StudentId = s.Id
+ORDER BY s.StudentNumber, s.Id;
+
+SELECT
+  s.Id,
+  s.StudentNumber
+FROM [identity].StudentProfiles AS s
+WHERE EXISTS (
+  SELECT 1
+  FROM delivery.Enrollments AS e
+  WHERE e.StudentId = s.Id
+)
+ORDER BY s.StudentNumber, s.Id;
+
+SET STATISTICS IO OFF; SET STATISTICS TIME OFF;
+
+-- proof both return same number of rows
+SELECT DISTINCT
+  s.Id,
+  s.StudentNumber
+FROM [identity].StudentProfiles AS s
+INNER JOIN delivery.Enrollments AS e
+  ON e.StudentId = s.Id
+EXCEPT
+SELECT
+  s.Id,
+  s.StudentNumber
+FROM [identity].StudentProfiles AS s
+WHERE EXISTS (
+  SELECT 1
+  FROM delivery.Enrollments AS e
+  WHERE e.StudentId = s.Id
+)
+ORDER BY s.StudentNumber, s.Id;
+
+SELECT
+  s.Id,
+  s.StudentNumber
+FROM [identity].StudentProfiles AS s
+WHERE EXISTS (
+  SELECT 1
+  FROM delivery.Enrollments AS e
+  WHERE e.StudentId = s.Id
+)
+EXCEPT
+SELECT DISTINCT
+  s.Id,
+  s.StudentNumber
+FROM [identity].StudentProfiles AS s
+INNER JOIN delivery.Enrollments AS e
+  ON e.StudentId = s.Id
+ORDER BY s.StudentNumber, s.Id;
+
+-- 5 alternating runs of both queries
+SET NOCOUNT ON;
+SET STATISTICS IO OFF;
+SET STATISTICS TIME ON;
+
+PRINT '=== Run 1: A -> B ===';
+PRINT '-- Dev A';
+SELECT DISTINCT
+  s.Id,
+  s.StudentNumber
+FROM [identity].StudentProfiles AS s
+INNER JOIN delivery.Enrollments AS e
+  ON e.StudentId = s.Id
+ORDER BY s.StudentNumber, s.Id;
+
+
+PRINT '-- Dev B';
+SELECT
+  s.Id,
+  s.StudentNumber
+FROM [identity].StudentProfiles AS s
+WHERE EXISTS (
+  SELECT 1
+  FROM delivery.Enrollments AS e
+  WHERE e.StudentId = s.Id
+)
+ORDER BY s.StudentNumber, s.Id;
+
+PRINT '=== Run 2: B -> A ===';
+PRINT '-- Dev B';
+SELECT
+  s.Id,
+  s.StudentNumber
+FROM [identity].StudentProfiles AS s
+WHERE EXISTS (
+  SELECT 1
+  FROM delivery.Enrollments AS e
+  WHERE e.StudentId = s.Id
+)
+ORDER BY s.StudentNumber, s.Id;
+
+
+PRINT '-- Dev A';
+SELECT DISTINCT
+  s.Id,
+  s.StudentNumber
+FROM [identity].StudentProfiles AS s
+INNER JOIN delivery.Enrollments AS e
+  ON e.StudentId = s.Id
+ORDER BY s.StudentNumber, s.Id;
+
+PRINT '=== Run 3: A -> B ===';
+PRINT '-- Dev A';
+SELECT DISTINCT
+  s.Id,
+  s.StudentNumber
+FROM [identity].StudentProfiles AS s
+INNER JOIN delivery.Enrollments AS e
+  ON e.StudentId = s.Id
+ORDER BY s.StudentNumber, s.Id;
+
+
+PRINT '-- Dev B';
+SELECT
+  s.Id,
+  s.StudentNumber
+FROM [identity].StudentProfiles AS s
+WHERE EXISTS (
+  SELECT 1
+  FROM delivery.Enrollments AS e
+  WHERE e.StudentId = s.Id
+)
+ORDER BY s.StudentNumber, s.Id;
+
+PRINT '=== Run 4: B -> A ===';
+PRINT '-- Dev B';
+SELECT
+  s.Id,
+  s.StudentNumber
+FROM [identity].StudentProfiles AS s
+WHERE EXISTS (
+  SELECT 1
+  FROM delivery.Enrollments AS e
+  WHERE e.StudentId = s.Id
+)
+ORDER BY s.StudentNumber, s.Id;
+
+
+PRINT '-- Dev A';
+SELECT DISTINCT
+  s.Id,
+  s.StudentNumber
+FROM [identity].StudentProfiles AS s
+INNER JOIN delivery.Enrollments AS e
+  ON e.StudentId = s.Id
+ORDER BY s.StudentNumber, s.Id;
+
+PRINT '=== Run 5: A -> B ===';
+PRINT '-- Dev A';
+SELECT DISTINCT
+  s.Id,
+  s.StudentNumber
+FROM [identity].StudentProfiles AS s
+INNER JOIN delivery.Enrollments AS e
+  ON e.StudentId = s.Id
+ORDER BY s.StudentNumber, s.Id;
+
+
+PRINT '-- Dev B';
+SELECT
+  s.Id,
+  s.StudentNumber
+FROM [identity].StudentProfiles AS s
+WHERE EXISTS (
+  SELECT 1
+  FROM delivery.Enrollments AS e
+  WHERE e.StudentId = s.Id
+)
+ORDER BY s.StudentNumber, s.Id;
+
+SET STATISTICS TIME OFF;
