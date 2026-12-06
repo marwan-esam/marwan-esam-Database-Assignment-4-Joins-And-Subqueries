@@ -288,3 +288,19 @@ WHERE IsActive = 1 AND Price = (
   )
 )
 ORDER BY CreditHours DESC, Course ASC, Code ASC;
+
+-- Task 18
+SELECT 
+  UPPER(d.Name) as Department,
+  c.Code as CourseCode,
+  c.Title as CourseName,
+  c.Price
+FROM academic.Courses as c
+INNER JOIN academic.Departments as d
+  ON c.DepartmentId = d.Id
+WHERE c.IsActive = 1 AND c.Price = (
+  SELECT MAX(c2.Price)
+  FROM academic.Courses as c2
+  WHERE c2.IsActive = 1 AND c2.DepartmentId = c.DepartmentId
+)
+ORDER BY Department ASC, CourseName ASC, CourseCode ASC;
